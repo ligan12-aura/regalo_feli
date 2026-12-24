@@ -105,9 +105,13 @@ const CLAVE_MAESTRA = "BENJI10";   // mantén apretado el marcador 2 segundos pa
 const MENSAJE_FINAL = "Diste vuelta un partido que perdías 6 a 0. ¡Campeón! Feliz Navidad, Feli. Te queremos mucho.";
 const TRIVIA = [
   {p:"¿En qué año nació el papá?", r:["1970"], num:true, a:"Fue el mismo año del Mundial de México que ganó Pelé. Si no sabes, ve a preguntarle."},
+  {p:"Mundial 2026: ¿a qué selección le metió tres goles Messi en el debut de Argentina?", o:["Austria","Argelia","Jordania","Egipto"], c:1, a:"Es un país de África y su camiseta es blanca con verde."},
   {p:"¿Cuál es el segundo nombre de la Lela?", r:["MYRIAM","MIRIAM","MIRYAM","MYRYAM"], a:"Empieza con M y termina con M. Alguien de la familia lo sabe seguro."},
+  {p:"¿Cuántos Balones de Oro ha ganado Messi?", o:["5","6","7","8"], c:3, a:"Es el récord mundial. Cuenta hacia arriba: ¡son un montón!"},
   {p:"¿Cuántos años llevan casados los papás?", r:["28","VEINTIOCHO"], num:true, a:"Más de 25 y menos de 30. Pregúntale a la mamá, a ver si el papá también se acuerda."},
-  {p:"Final de la Copa América 2015: ¿quién pateó el penal que le dio la copa a Chile?", o:["Arturo Vidal","Alexis Sánchez","Eduardo Vargas","Charles Aránguiz"], c:1, a:"La picó suavecito, a lo Panenka."}
+  {p:"¿Cuántos goles hizo Messi con el Inter Miami en la temporada regular de la MLS 2026?", o:["12","19","26","41"], c:2, a:"Fueron más de 20 y menos de 30. Con eso ganó el Botín de Oro."},
+  {p:"Final de la Copa América 2015: ¿quién pateó el penal que le dio la copa a Chile?", o:["Arturo Vidal","Alexis Sánchez","Eduardo Vargas","Charles Aránguiz"], c:1, a:"La picó suavecito, a lo Panenka."},
+  {p:"¿Quién ganó el Balón de Oro 2026?", o:["Kylian Mbappé","Lamine Yamal","Harry Kane","Erling Haaland"], c:2, a:"Es inglés y juega en el Bayern Múnich."}
 ];
 const PISTAS = [
   {t:"Aquí descansan tus camisetas cuando no están jugando. Revisa bien a las que están colgadas.", a:"Es tu propio clóset. Mira entre la ropa colgada.", c:"GAMBETA"},
@@ -195,7 +199,7 @@ function portada(){
   $("#b").onclick=()=>{pito();ir("juego",0)};
 }
 const EXPL=[
-  "Cuatro preguntas. Si no sabes una, puedes salir corriendo a preguntarle a alguien de la casa.",
+  "Ocho preguntas de tu familia y de fútbol, con Messi incluido. Si no sabes una, puedes salir corriendo a preguntarle a alguien de la casa.",
   "Mete 5 goles antes de que el duende ataje 3. La mira se mueve sola: toca el arco para patear.",
   "El duende escribió dónde escondió el próximo papelito, pero en clave.",
   "Tenías como 3 años. Estabas en Santiago, en el piso 20, y te metiste solo a un ascensor. ¡Las puertas se cerraron y empezaste a bajar!",
