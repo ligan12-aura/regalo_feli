@@ -14,9 +14,13 @@
   --titulo:"Barlow Condensed","Arial Narrow",sans-serif;--texto:"Barlow",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--amarillo);color:var(--tinta)}
 body{font:500 18px/1.4 var(--texto);color:var(--tiza);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
   background:repeating-linear-gradient(var(--pasto) 0 72px,var(--pasto2) 72px 144px)}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+button:active{transform:scale(.97)}
 #app{max-width:480px;min-height:100dvh;margin:auto;display:flex;flex-direction:column}
 #marcador{position:sticky;top:0;z-index:5;background:var(--tinta);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;font:800 22px/1 var(--titulo);
@@ -29,18 +33,20 @@ h1{font:800 56px/.92 var(--titulo);text-wrap:balance}
 h2{font:800 36px/1 var(--titulo);text-wrap:balance}
 p{text-wrap:pretty}
 .boton{border:0;border-radius:10px;background:var(--amarillo);color:var(--tinta);font:800 24px/1.1 var(--titulo);
-  padding:15px 20px;min-height:56px;width:100%;cursor:pointer}
-.boton:active{transform:translateY(2px)}
+  padding:15px 20px;min-height:56px;width:100%}
+.abajo{margin-top:auto}
 .boton.sec{background:transparent;color:var(--tiza);border:2px solid var(--tiza);font-size:20px;min-height:48px;padding:10px}
 .boton:disabled{opacity:.5}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-.duende{width:170px;align-self:center;display:block}
+.duende{width:min(210px,27dvh);height:auto;align-self:center;display:block;margin:auto 0}
+.rie{animation:reir .28s ease-in-out 6 alternate}
+@keyframes reir{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-6px)}}
 .tarjeta{background:var(--amarillo);color:var(--tinta);border-radius:14px;padding:22px 20px;box-shadow:0 8px 18px #0005;
-  display:flex;flex-direction:column;gap:12px;animation:sacar .35s cubic-bezier(.2,.8,.3,1)}
-.tarjeta .adivina{font:600 27px/1.2 var(--titulo);white-space:pre-line}
+  display:flex;flex-direction:column;gap:12px;animation:sacar .3s cubic-bezier(.23,1,.32,1)}
+.tarjeta .adivina{font:600 27px/1.2 var(--titulo);text-wrap:balance}
 @keyframes sacar{from{transform:translateY(40px) rotate(-5deg);opacity:0}}
 .campo{width:100%;border:3px solid var(--tiza);border-radius:10px;background:var(--tinta);color:var(--tiza);
-  font:800 28px/1 var(--titulo);padding:14px;text-align:center;text-transform:uppercase}
+  font:800 28px/1 var(--titulo);padding:14px;text-align:center;text-transform:uppercase;caret-color:var(--amarillo)}
 form{display:flex;flex-direction:column;gap:12px}
 .aviso{min-height:26px;font-weight:700;text-align:center}
 .ayuda{border-left:0;background:#0003;border-radius:10px;padding:12px 14px}
@@ -48,22 +54,23 @@ canvas{width:100%;border-radius:12px;display:block;touch-action:none;background:
 .opciones{display:grid;gap:10px}
 .opcion{border:2px solid var(--tiza);background:var(--tinta);border-radius:10px;padding:14px;min-height:52px;font-weight:700;text-align:left}
 .opcion.mal{opacity:.4;text-decoration:line-through}
-.frase{display:flex;flex-wrap:wrap;gap:12px 14px}
-.palabra{display:flex;gap:4px}
-.simb{width:34px;border:0;border-radius:6px;background:var(--tinta);padding:4px 0;text-align:center;font-size:19px;line-height:1.2}
+.frase{display:flex;flex-wrap:wrap;gap:10px 14px}
+.palabra{display:flex;gap:3px}
+.simb{width:min(34px,calc((100vw - 68px)/9));border:0;border-radius:6px;background:var(--tinta);padding:4px 0;text-align:center}
+.simb svg{width:18px;height:18px;display:block;margin:2px auto 0;fill:currentColor}
 .simb b{display:block;font:800 23px/26px var(--titulo);height:26px;color:var(--amarillo)}
 .simb.sel{background:var(--rojo)}
 .simb.fija b{color:var(--tiza)}
 .letras{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.letras button{border:0;border-radius:8px;background:var(--tiza);color:var(--tinta);font:800 24px/1 var(--titulo);height:50px}
-.letras button.usada{opacity:.45}
+.letras button{border:0;border-radius:8px;background:var(--tiza);color:var(--tinta);font:800 24px/1 var(--titulo);height:46px}
+.letras button.usada{background:#a9b8a8}
 .pies{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pies button{height:108px;border:0;border-radius:14px;background:var(--tiza);color:var(--tinta);font:800 26px/1 var(--titulo)}
 .pies button.toca{background:var(--amarillo)}
-.pies button:active{transform:translateY(3px)}
-.panel{background:#c9ced1;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:270px;width:100%;align-self:center;position:relative}
-.panel button{height:42px;border-radius:21px;border:2px solid #6d777c;background:#f3f5f5;color:var(--tinta);font:800 20px/1 var(--titulo)}
+.panel{background:#c9ced1;border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;width:100%;align-self:center;position:relative}
+.panel button{height:44px;border-radius:22px;border:2px solid #6d777c;background:#f3f5f5;color:var(--tinta);font:800 20px/1 var(--titulo)}
 .panel button.mal{background:var(--rojo);color:#fff}
+.panel [data-n=S]{grid-column:1/-1}
 .altura{grid-column:1/-1;border-top:3px dashed var(--rojo);color:#8c1019;font:800 17px/1 var(--titulo);padding-top:5px}
 .cancha{position:relative;width:100%;height:min(420px,54dvh);border:3px solid var(--tiza);border-radius:6px}
 .cancha::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px solid #f8f5e988}
@@ -77,7 +84,10 @@ canvas{width:100%;border-radius:12px;display:block;touch-action:none;background:
 #capa.on{display:grid}
 #capa form{width:100%;max-width:360px}
 #confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:none;border-radius:0;z-index:4}
-@media (prefers-reduced-motion:reduce){.tarjeta{animation:none}.boton:active{transform:none}}
+#girar{display:none;position:fixed;inset:0;z-index:30;background:var(--tinta);place-items:center;text-align:center;font:800 32px/1.1 var(--titulo);padding:24px}
+@media (min-width:560px) and (max-height:480px){#girar{display:grid}}
+@media (max-height:700px){main{padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom));gap:12px}h1{font-size:48px}h2{font-size:32px}.panel button{height:40px}}
+@media (prefers-reduced-motion:reduce){.tarjeta,.rie{animation:none}button:active{transform:none}}
 </style>
 </head>
 <body>
@@ -86,6 +96,7 @@ canvas{width:100%;border-radius:12px;display:block;touch-action:none;background:
   <main id="m"></main>
 </div>
 <div id="capa"></div>
+<div id="girar">Pon el celular derecho para seguir jugando</div>
 <script>
 "use strict";
 /* ============ LO QUE PUEDES EDITAR ============
@@ -99,15 +110,15 @@ const TRIVIA = [
   {p:"Final de la Copa América 2015: ¿quién pateó el penal que le dio la copa a Chile?", o:["Arturo Vidal","Alexis Sánchez","Eduardo Vargas","Charles Aránguiz"], c:1, a:"La picó suavecito, a lo Panenka."}
 ];
 const PISTAS = [
-  {t:"Aquí descansan tus camisetas\ncuando no están jugando.\nRevisa bien a las que están colgadas.", a:"Es tu propio clóset. Mira entre la ropa colgada.", c:"GAMBETA"},
-  {t:"Quien armó este partido\ntambién necesita dormir.\nBusca donde apoya la cabeza.", a:"Pieza del Benji, debajo de la almohada.", c:"CHILENA"},
-  {t:"Ya descifraste el mensaje.\nAnda al lugar que dice\ny mira bien arriba y abajo.", a:"Baño del segundo piso, en la ducha.", c:"RABONA"},
-  {t:"La heroína del ascensor\nadivinó el botón exacto.\nBusca debajo de donde sueña.", a:"Pieza de la Sofi, debajo de la cama.", c:"PALOMITA"},
-  {t:"Dos titulares llevan 28 años\nen el mismo equipo.\nBusca en los zapatos de su camarín.", a:"Clóset de los papás, dentro de un zapato.", c:"CAPITAN"},
-  {t:"Los mismos dos titulares\nse lavan los dientes aquí.\nBusca cerca del que copia todo lo que haces.", a:"Baño de los papás, al lado del espejo.", c:"GOLAZO"}
+  {t:"Aquí descansan tus camisetas cuando no están jugando. Revisa bien a las que están colgadas.", a:"Es tu propio clóset. Mira entre la ropa colgada.", c:"GAMBETA"},
+  {t:"Quien armó este partido también necesita dormir. Busca donde apoya la cabeza.", a:"Pieza del Benji, debajo de la almohada.", c:"CHILENA"},
+  {t:"Ya descifraste el mensaje. Anda al lugar que dice y mira bien arriba y abajo.", a:"Baño del segundo piso, en la ducha.", c:"RABONA"},
+  {t:"La heroína del ascensor adivinó el botón exacto. Busca debajo de donde sueña.", a:"Pieza de la Sofi, debajo de la cama.", c:"PALOMITA"},
+  {t:"Dos titulares llevan 28 años en el mismo equipo. Busca en los zapatos de su camarín.", a:"Clóset de los papás, dentro de un zapato.", c:"CAPITAN"},
+  {t:"Los mismos dos titulares se lavan los dientes aquí. Busca cerca del que copia todo lo que haces.", a:"Baño de los papás, al lado del espejo.", c:"GOLAZO"}
 ];
 const CAJA = "719408";             // los seis números dorados, en orden
-const PISTA_FINAL = {t:"Las camisetas llegan con barro\ny salen listas para otro partido.\nAhí el duende escondió tu regalo.", a:"Hay una máquina que da vueltas y vueltas. ¡La lavandería!"};
+const PISTA_FINAL = {t:"Las camisetas llegan con barro y salen listas para otro partido. Ahí el duende escondió tu regalo.", a:"Hay una máquina que da vueltas y vueltas. ¡La lavandería!"};
 /* ============ FIN DE LO EDITABLE ============ */
 
 const $=(s,e=document)=>e.querySelector(s), m=$("#m");
@@ -180,7 +191,7 @@ function portada(){
   pon(`<h1>La Gran Final del Regalo</h1>${duende()}
   <p>Feli, el duende arquero se robó tu regalo de Navidad y te va ganando 6 a 0.</p>
   <p>Cada misión que ganes te da una pista. Cada papelito que encuentres en la casa vale un gol. ¡Todavía lo puedes dar vuelta!</p>
-  <button class="boton" id="b">Empezar el partido</button>`);
+  <button class="boton abajo" id="b">Empezar el partido</button>`);
   $("#b").onclick=()=>{pito();ir("juego",0)};
 }
 const EXPL=[
@@ -192,22 +203,22 @@ const EXPL=[
   "Mira el orden de los pases y repítelo tocando a los jugadores. Son 4 jugadas, cada una más larga."
 ];
 function previa(){
-  pon(`<h2>Misión ${S.i+1}: ${TIT[S.i]}</h2><p>${EXPL[S.i]}</p>${S.i%2?duende():""}<button class="boton" id="b">¡A jugar!</button>`);
+  pon(`<h2>Misión ${S.i+1}: ${TIT[S.i]}</h2><p>${EXPL[S.i]}</p>${S.i%2?duende():""}<button class="boton abajo" id="b">¡A jugar!</button>`);
   $("#b").onclick=()=>[trivia,penales,cifrado,ascensor,regate,pases][S.i]();
 }
 function ganar(txt="¡Misión cumplida!"){
-  golazo();pon(`<h1>${txt}</h1><p>El duende tuvo que soltar una pista.</p><button class="boton" id="b">Ver la pista</button>`);
+  golazo();pon(`<h1>${txt}</h1><p>El duende tuvo que soltar una pista.</p><button class="boton abajo" id="b">Ver la pista</button>`);
   $("#b").onclick=()=>ir("pista");
 }
 function perder(txt,otra){
-  mal();pon(`<h2>${txt}</h2>${duende()}<p>El duende se está riendo. La próxima será un poco más fácil.</p><button class="boton" id="b">Revancha</button>`);
+  mal();pon(`<h2>${txt}</h2>${duende().replace("duende","duende rie")}<p>El duende se está riendo. La próxima será un poco más fácil.</p><button class="boton abajo" id="b">Revancha</button>`);
   $("#b").onclick=otra;
 }
 function pista(){
   const p=PISTAS[S.i];
   pon(`<div class="tarjeta"><div class="adivina">${p.t}</div></div>
   <form id="f"><label for="c">Encuentra el papelito y escribe su palabra secreta:</label>
-  <input class="campo" id="c" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <input class="campo" id="c" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
   <button class="boton">¡Gol!</button><div class="aviso" id="a" role="status"></div></form>
   <button class="boton sec" id="h">Necesito ayuda</button>`);
   $("#f").onsubmit=e=>{e.preventDefault();const v=norm($("#c").value);
@@ -218,7 +229,7 @@ function pista(){
 function gol(){
   const i=S.i+1;S={i,f:"juego"};guarda();
   pon(`<h1>¡Gooool de Feli!</h1><h2>${i} a 6</h2><p>${i<6?"Vas "+i+" de 6. Guarda el papelito: vas a necesitar su número dorado al final.":"¡Empataste! Estamos en los descuentos y el próximo gol gana. Junta tus seis papelitos."}</p>
-  <button class="boton" id="b">${i<6?"Siguiente misión":"Ir por el gol de oro"}</button>`);
+  <button class="boton abajo" id="b">${i<6?"Siguiente misión":"Ir por el gol de oro"}</button>`);
   confeti(2);$("#b").onclick=render;
 }
 
@@ -227,7 +238,7 @@ function trivia(n=0){
   if(n>=TRIVIA.length)return ganar("¡Eres de la familia!");
   const q=TRIVIA[n];
   pon(`<p>Pregunta ${n+1} de ${TRIVIA.length}</p><h2>${q.p}</h2>`+(q.o?`<div class="opciones">${q.o.map((o,i)=>`<button class="opcion" data-i="${i}">${o}</button>`).join("")}</div>`
-   :`<form id="f"><input class="campo" id="c" aria-label="Respuesta" autocomplete="off" ${q.num?'inputmode="numeric"':""}><button class="boton">Responder</button></form>`)
+   :`<form id="f"><input class="campo" id="c" aria-label="Respuesta" autocomplete="off" autocorrect="off" enterkeyhint="go" ${q.num?'inputmode="numeric"':""}><button class="boton">Responder</button></form>`)
    +`<div class="aviso" id="a" role="status"></div>`);
   const ok=()=>{bien();trivia(n+1)}, no=()=>{mal();$("#a").textContent=q.a};
   if(q.o)m.querySelectorAll(".opcion").forEach(b=>b.onclick=()=>{if(+b.dataset.i===q.c)ok();else{b.classList.add("mal");no()}});
@@ -263,11 +274,11 @@ function penales(vel=1){
 /* 3 mensaje cifrado */
 function cifrado(){
   const F="DONDE TE DUCHAS EN EL SEGUNDO PISO",dadas="DESU".split("");
-  const L=[...new Set(F.replace(/ /g,""))],G=[..."★●▲■◆♣♠☂♪✚☾⚑♜✿"];
-  const s=Object.fromEntries(L.map((l,i)=>[l,G[i]+"\uFE0E"]));
+  const L=[...new Set(F.replace(/ /g,""))],G=["m12 2 3 6.6 7 .8-5.200 4.800L18.200 21 12 17.500 5.800 21l1.400-6.800L2 9.400l7-.8z","M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5 4.800 3.500L15 16H9l-1.800-5.500z","m12 2 6 8h-3l5 7h-6v5h-4v-5H4l5-7H6z","M3 8h8v5H3zM13 8h8v5h-8zM4 15h7v7H4zM13 15h7v7h-7zM12 7 7 2 5 6zM12 7l5-5 2 4z","M6 3h12v6a6 6 0 0 1-5 6v3h4v3H7v-3h4v-3a6 6 0 0 1-5-6zM2 5h3v5zM19 5h3l-3 5z","m12 21-8.500-8.500A5.200 5.200 0 0 1 12 6a5.200 5.200 0 0 1 8.500 6.500z","M16 3a9.500 9.500 0 1 0 5 13 9 9 0 0 1-5-13z","M14 2 4 14h6l-1 8 11-13h-7z","M5 2h2v1l13 5-13 5v9H5z","M12 2a7 7 0 0 1 7 7v6l2 3H3l2-3V9a7 7 0 0 1 7-7zM9 20h6a3 3 0 0 1-6 0z","M7 3h10v18H7z","m12 3 10 9h-3v9h-5v-6h-4v6H5v-9H2z","M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z","M8 3a4 3 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5z"];
+  const s=Object.fromEntries(L.map((l,i)=>[l,`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${G[i]}"/></svg>`]));
   const r={};dadas.forEach(l=>r[l]=l);let sel=L.find(l=>!r[l]);
   const tecl=L.filter(l=>!dadas.includes(l)).concat("M","R","B","V").sort();
-  pon(`<h2>Descifra el mensaje</h2><p>Cada símbolo es siempre la misma letra. Toca un símbolo y después su letra.</p>
+  pon(`<h2>Descifra el mensaje</h2><p>Toca un símbolo y elige su letra.</p>
    <div class="frase" id="fr"></div><div class="aviso" id="a" role="status"></div><div class="letras" id="le"></div><button class="boton sec" id="h">Regálame una letra</button>`);
   const pinta=()=>{
     $("#fr").innerHTML=F.split(" ").map(p=>`<div class="palabra">${[...p].map(l=>`<button class="simb ${dadas.includes(l)?"fija":""} ${l===sel?"sel":""}" data-l="${L.indexOf(l)}" aria-label="símbolo ${L.indexOf(l)+1}, ${r[l]||"vacío"}"><b>${r[l]||""}</b>${s[l]}</button>`).join("")}</div>`).join("");
@@ -296,7 +307,7 @@ function ascensor(seg=34){
     if(on&&!listo)t+=dt;
     if(t>=seg&&!listo){listo=true;luego(()=>perder("El ascensor llegó primero",()=>ascensor(seg+8)),300)}
     c.fillStyle="#d9d4c3";c.fillRect(0,0,W,H);c.fillStyle="#10251a";c.fillRect(250,0,80,H);
-    const y=p=>18+p*196;c.strokeStyle="#6d6757";c.lineWidth=4;c.beginPath();
+    const y=p=>62+p*155;c.strokeStyle="#6d6757";c.lineWidth=4;c.beginPath();
     for(let i=0;i<10;i++){const a=y(i/10)+16,b=y((i+1)/10)+16;c.moveTo(i%2?200:50,a);c.lineTo(i%2?50:200,b)}c.stroke();
     const p=pasos/T,k=Math.min(9.999,p*10),n=Math.floor(k),f=k-n,x=n%2?200-150*f:50+150*f,by=y(p)+16;
     c.fillStyle="#cf2530";c.fillRect(x-7,by-26,14,18);c.fillStyle="#f3c79c";c.beginPath();c.arc(x,by-33,8,0,7);c.fill();
@@ -309,11 +320,11 @@ function ascensor(seg=34){
 }
 function boton(){
   const b=n=>`<button data-n="${n}">${n}</button>`;
-  pon(`<h2>¿Y dónde está el Feli?</h2><p>El Benji llegó abajo, ¡pero no estabas! Mientras tanto, la Sofi esperó el otro ascensor y pensó: «¿Qué botón alcanza a apretar alguien tan chico?»</p><p>¿Cuál apretó la Sofi?</p>
-  <div class="panel">${[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3].map(b).join("")}<div class="altura">Hasta aquí llegaba tu mano</div>${[2,1,"S"].map(b).join("")}</div><div class="aviso" id="a" role="status"></div>`);
+  pon(`<h2>¿Y dónde está el Feli?</h2><p>El Benji llegó abajo, ¡pero no estabas! La Sofi esperó el otro ascensor y pensó: «¿Qué botón alcanza alguien tan chico?» ¿Cuál apretó?</p><div class="aviso" id="a" role="status"></div>
+  <div class="panel">${[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5].map(b).join("")}<div class="altura">Hasta aquí llegaba tu mano</div>${[4,3,2,1,"S"].map(b).join("")}</div>`);
   m.querySelectorAll(".panel button").forEach(x=>x.onclick=()=>{
     if(x.dataset.n==="S")return ganar("¡En el subterráneo! Ahí te encontró");
-    x.classList.add("mal");mal();$("#a").textContent=+x.dataset.n>2?"Muy arriba, no alcanzabas.":"Cerca, pero bajaste todavía más."});
+    x.classList.add("mal");mal();$("#a").textContent=+x.dataset.n>4?"Muy arriba, no alcanzabas.":"Cerca, pero bajaste todavía más."});
 }
 
 /* 5 regate */
