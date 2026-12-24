@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10251a">
+<title>La Gran Final del Regalo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pasto:#1d7340;--pasto2:#1a693a;--tiza:#f8f5e9;--rojo:#cf2530;--amarillo:#ffd23f;--tinta:#10251a;
+  --titulo:"Barlow Condensed","Arial Narrow",sans-serif;--texto:"Barlow",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:500 18px/1.4 var(--texto);color:var(--tiza);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+  background:repeating-linear-gradient(var(--pasto) 0 72px,var(--pasto2) 72px 144px)}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+#app{max-width:480px;min-height:100dvh;margin:auto;display:flex;flex-direction:column}
+#marcador{position:sticky;top:0;z-index:5;background:var(--tinta);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;font:800 22px/1 var(--titulo);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#marcador .der{text-align:right}
+#goles{font-size:36px;color:var(--amarillo);font-variant-numeric:tabular-nums;text-align:center}
+#minuto{display:block;font-size:16px;color:var(--tiza);margin-top:2px}
+main{flex:1;padding:24px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+h1{font:800 56px/.92 var(--titulo);text-wrap:balance}
+h2{font:800 36px/1 var(--titulo);text-wrap:balance}
+p{text-wrap:pretty}
+.boton{border:0;border-radius:10px;background:var(--amarillo);color:var(--tinta);font:800 24px/1.1 var(--titulo);
+  padding:15px 20px;min-height:56px;width:100%;cursor:pointer}
+.boton:active{transform:translateY(2px)}
+.boton.sec{background:transparent;color:var(--tiza);border:2px solid var(--tiza);font-size:20px;min-height:48px;padding:10px}
+.boton:disabled{opacity:.5}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.duende{width:170px;align-self:center;display:block}
+.tarjeta{background:var(--amarillo);color:var(--tinta);border-radius:14px;padding:22px 20px;box-shadow:0 8px 18px #0005;
+  display:flex;flex-direction:column;gap:12px;animation:sacar .35s cubic-bezier(.2,.8,.3,1)}
+.tarjeta .adivina{font:600 27px/1.2 var(--titulo);white-space:pre-line}
+@keyframes sacar{from{transform:translateY(40px) rotate(-5deg);opacity:0}}
+.campo{width:100%;border:3px solid var(--tiza);border-radius:10px;background:var(--tinta);color:var(--tiza);
+  font:800 28px/1 var(--titulo);padding:14px;text-align:center;text-transform:uppercase}
+form{display:flex;flex-direction:column;gap:12px}
+.aviso{min-height:26px;font-weight:700;text-align:center}
+.ayuda{border-left:0;background:#0003;border-radius:10px;padding:12px 14px}
+canvas{width:100%;border-radius:12px;display:block;touch-action:none;background:var(--pasto2)}
+.opciones{display:grid;gap:10px}
+.opcion{border:2px solid var(--tiza);background:var(--tinta);border-radius:10px;padding:14px;min-height:52px;font-weight:700;text-align:left}
+.opcion.mal{opacity:.4;text-decoration:line-through}
+.frase{display:flex;flex-wrap:wrap;gap:12px 14px}
+.palabra{display:flex;gap:4px}
+.simb{width:34px;border:0;border-radius:6px;background:var(--tinta);padding:4px 0;text-align:center;font-size:19px;line-height:1.2}
+.simb b{display:block;font:800 23px/26px var(--titulo);height:26px;color:var(--amarillo)}
+.simb.sel{background:var(--rojo)}
+.simb.fija b{color:var(--tiza)}
+.letras{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.letras button{border:0;border-radius:8px;background:var(--tiza);color:var(--tinta);font:800 24px/1 var(--titulo);height:50px}
+.letras button.usada{opacity:.45}
+.pies{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pies button{height:108px;border:0;border-radius:14px;background:var(--tiza);color:var(--tinta);font:800 26px/1 var(--titulo)}
+.pies button.toca{background:var(--amarillo)}
+.pies button:active{transform:translateY(3px)}
+.panel{background:#c9ced1;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:270px;width:100%;align-self:center;position:relative}
+.panel button{height:42px;border-radius:21px;border:2px solid #6d777c;background:#f3f5f5;color:var(--tinta);font:800 20px/1 var(--titulo)}
+.panel button.mal{background:var(--rojo);color:#fff}
+.altura{grid-column:1/-1;border-top:3px dashed var(--rojo);color:#8c1019;font:800 17px/1 var(--titulo);padding-top:5px}
+.cancha{position:relative;width:100%;height:min(420px,54dvh);border:3px solid var(--tiza);border-radius:6px}
+.cancha::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px solid #f8f5e988}
+.cancha::after{content:"";position:absolute;width:110px;height:110px;border:3px solid #f8f5e988;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.jug{position:absolute;z-index:1;width:66px;height:66px;margin:-33px;border-radius:50%;border:3px solid var(--tiza);background:var(--rojo);font:800 28px/1 var(--titulo);transition:background .1s,transform .1s}
+.jug.on{background:var(--amarillo);color:var(--tinta);transform:scale(1.2)}
+.digitos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.digitos button{border:0;border-radius:10px;background:var(--tinta);color:var(--amarillo);font:800 42px/1 var(--titulo);height:112px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 0}
+.digitos small{font:600 16px/1 var(--titulo);color:var(--tiza)}
+#capa{position:fixed;inset:0;z-index:20;background:#10251aee;display:none;place-items:center;padding:20px}
+#capa.on{display:grid}
+#capa form{width:100%;max-width:360px}
+#confeti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:none;border-radius:0;z-index:4}
+@media (prefers-reduced-motion:reduce){.tarjeta{animation:none}.boton:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="marcador"><span>FELI</span><span id="goles">0 - 6</span><span class="der">DUENDE</span></div>
+  <main id="m"></main>
+</div>
+<div id="capa"></div>
+<script>
+"use strict";
+/* ============ LO QUE PUEDES EDITAR ============
+   Si cambias un código o un número dorado, cámbialo también en papelitos.html */
+const CLAVE_MAESTRA = "BENJI10";   // mantén apretado el marcador 2 segundos para usarla
+const MENSAJE_FINAL = "Diste vuelta un partido que perdías 6 a 0. ¡Campeón! Feliz Navidad, Feli. Te queremos mucho.";
+const TRIVIA = [
+  {p:"¿En qué año nació el papá?", r:["1970"], num:true, a:"Fue el mismo año del Mundial de México que ganó Pelé. Si no sabes, ve a preguntarle."},
+  {p:"¿Cuál es el segundo nombre de la Lela?", r:["MYRIAM","MIRIAM","MIRYAM","MYRYAM"], a:"Empieza con M y termina con M. Alguien de la familia lo sabe seguro."},
+  {p:"¿Cuántos años llevan casados los papás?", r:["28","VEINTIOCHO"], num:true, a:"Más de 25 y menos de 30. Pregúntale a la mamá, a ver si el papá también se acuerda."},
+  {p:"Final de la Copa América 2015: ¿quién pateó el penal que le dio la copa a Chile?", o:["Arturo Vidal","Alexis Sánchez","Eduardo Vargas","Charles Aránguiz"], c:1, a:"La picó suavecito, a lo Panenka."}
+];
+const PISTAS = [
+  {t:"Aquí descansan tus camisetas\ncuando no están jugando.\nRevisa bien a las que están colgadas.", a:"Es tu propio clóset. Mira entre la ropa colgada.", c:"GAMBETA"},
+  {t:"Quien armó este partido\ntambién necesita dormir.\nBusca donde apoya la cabeza.", a:"Pieza del Benji, debajo de la almohada.", c:"CHILENA"},
+  {t:"Ya descifraste el mensaje.\nAnda al lugar que dice\ny mira bien arriba y abajo.", a:"Baño del segundo piso, en la ducha.", c:"RABONA"},
+  {t:"La heroína del ascensor\nadivinó el botón exacto.\nBusca debajo de donde sueña.", a:"Pieza de la Sofi, debajo de la cama.", c:"PALOMITA"},
+  {t:"Dos titulares llevan 28 años\nen el mismo equipo.\nBusca en los zapatos de su camarín.", a:"Clóset de los papás, dentro de un zapato.", c:"CAPITAN"},
+  {t:"Los mismos dos titulares\nse lavan los dientes aquí.\nBusca cerca del que copia todo lo que haces.", a:"Baño de los papás, al lado del espejo.", c:"GOLAZO"}
+];
+const CAJA = "719408";             // los seis números dorados, en orden
+const PISTA_FINAL = {t:"Las camisetas llegan con barro\ny salen listas para otro partido.\nAhí el duende escondió tu regalo.", a:"Hay una máquina que da vueltas y vueltas. ¡La lavandería!"};
+/* ============ FIN DE LO EDITABLE ============ */
+
+const $=(s,e=document)=>e.querySelector(s), m=$("#m");
+const TIT=["Demuestra que eres de la familia","Tanda de penales","El mensaje secreto","El rescate del ascensor","Gambetea a los duendes","La jugada preparada"];
+const LS="regalo-feli";
+let S={i:0,f:"portada"};
+try{const g=JSON.parse(localStorage.getItem(LS)); if(g&&g.i>=0&&g.i<=6&&g.f)S=g;}catch(e){}
+const guarda=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let limpiezas=[];
+const limpiar=()=>{limpiezas.forEach(f=>f());limpiezas=[]};
+const luego=(f,ms)=>{const t=setTimeout(f,ms);limpiezas.push(()=>clearTimeout(t))};
+const norm=s=>s.toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g,"");
+function pon(h){limpiar();m.innerHTML=h;scrollTo(0,0);marcador()}
+function marcador(){
+  const fin=S.f==="regalo"||S.f==="fin";
+  $("#goles").innerHTML=(S.i+(fin?1:0))+" - 6<span id=minuto>"+(fin?"FINAL":S.i>5?"90+3":S.i*15+"'")+"</span>";
+}
+
+/* sonido */
+let ac;
+function nota(f,d=.12,t=0,tipo="triangle",v=.15){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+    o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+    o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);}catch(e){}
+}
+const bien=()=>[523,659,784].forEach((f,i)=>nota(f,.18,i*.08));
+const mal=()=>{nota(170,.25,0,"sawtooth",.08);navigator.vibrate&&navigator.vibrate(120)};
+const golazo=()=>[523,523,523,698,880].forEach((f,i)=>nota(f,i>2?.4:.12,i*.13));
+const pito=()=>{nota(2100,.15,0,"square",.05);nota(2100,.45,.2,"square",.05)};
+
+/* el duende */
+const DUENDE=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="240" height="260">
+<path d="M30 56 4 44l22 28zM90 56l26-12-22 28z" fill="#e9b98d"/>
+<path d="M30 128V96q30-14 60 0v32z" fill="#6b2f8f"/><path d="M54 91h12v37H54z" fill="#ffd23f"/>
+<circle cx="60" cy="65" r="33" fill="#f3c79c"/>
+<path d="M25 52Q32 12 78 6q18-2 24 10-14-3-20 6 12 12 13 30z" fill="#cf2530"/><circle cx="103" cy="19" r="8" fill="#f8f5e9"/>
+<rect x="21" y="45" width="78" height="13" rx="6.5" fill="#f8f5e9"/>
+<path d="m38 60 15 5M82 60l-15 5" stroke="#10251a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="48" cy="71" r="4.5" fill="#10251a"/><circle cx="72" cy="71" r="4.5" fill="#10251a"/>
+<circle cx="60" cy="77" r="5" fill="#dd8f6a"/><path d="M42 82q18 16 36 0-6 14-18 14T42 82z" fill="#10251a"/>
+<circle cx="18" cy="104" r="13" fill="#f8f5e9"/><circle cx="102" cy="104" r="13" fill="#f8f5e9"/></svg>`;
+const imgD=new Image();imgD.src="data:image/svg+xml,"+encodeURIComponent(DUENDE);
+const duende=()=>DUENDE.replace("<svg ",'<svg class="duende" aria-hidden="true" ');
+
+function bucle(cv,W,H,fn){
+  const d=Math.min(3,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.aspectRatio=W+"/"+H;
+  const c=cv.getContext("2d");c.scale(d,d);let u=performance.now(),vivo=true;
+  (function t(n){if(!vivo)return;const dt=Math.max(0,Math.min(.034,(n-u)/1000));u=n;fn(c,dt);requestAnimationFrame(t)})(u);
+  const fin=()=>vivo=false;limpiezas.push(fin);return fin;
+}
+function pelota(c,x,y,r){
+  c.fillStyle="#fff";c.beginPath();c.arc(x,y,r,0,7);c.fill();c.lineWidth=1.5;c.strokeStyle="#10251a";c.stroke();
+  c.fillStyle="#10251a";c.beginPath();for(let i=0;i<5;i++){const a=i*1.2566-1.57;c.lineTo(x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45)}c.fill();
+}
+function pasto(c,W,H,off=0){
+  for(let y=-80+off%80,i=0;y<H;y+=40,i++){c.fillStyle=i%2?"#1d7340":"#1a693a";c.fillRect(0,y,W,41)}
+}
+
+/* flujo */
+function ir(f,i=S.i){S={i,f};guarda();render()}
+function render(){
+  if(S.f==="portada")return portada();
+  if(S.f==="juego")return S.i>5?caja():previa();
+  if(S.f==="pista")return pista();
+  if(S.f==="regalo")return regalo();
+  fin();
+}
+function portada(){
+  pon(`<h1>La Gran Final del Regalo</h1>${duende()}
+  <p>Feli, el duende arquero se robó tu regalo de Navidad y te va ganando 6 a 0.</p>
+  <p>Cada misión que ganes te da una pista. Cada papelito que encuentres en la casa vale un gol. ¡Todavía lo puedes dar vuelta!</p>
+  <button class="boton" id="b">Empezar el partido</button>`);
+  $("#b").onclick=()=>{pito();ir("juego",0)};
+}
+const EXPL=[
+  "Cuatro preguntas. Si no sabes una, puedes salir corriendo a preguntarle a alguien de la casa.",
+  "Mete 5 goles antes de que el duende ataje 3. La mira se mueve sola: toca el arco para patear.",
+  "El duende escribió dónde escondió el próximo papelito, pero en clave.",
+  "Tenías como 3 años. Estabas en Santiago, en el piso 20, y te metiste solo a un ascensor. ¡Las puertas se cerraron y empezaste a bajar!",
+  "Lleva la pelota 100 metros. Mueve el dedo hacia los lados para esquivar. Tienes 3 vidas.",
+  "Mira el orden de los pases y repítelo tocando a los jugadores. Son 4 jugadas, cada una más larga."
+];
+function previa(){
+  pon(`<h2>Misión ${S.i+1}: ${TIT[S.i]}</h2><p>${EXPL[S.i]}</p>${S.i%2?duende():""}<button class="boton" id="b">¡A jugar!</button>`);
+  $("#b").onclick=()=>[trivia,penales,cifrado,ascensor,regate,pases][S.i]();
+}
+function ganar(txt="¡Misión cumplida!"){
+  golazo();pon(`<h1>${txt}</h1><p>El duende tuvo que soltar una pista.</p><button class="boton" id="b">Ver la pista</button>`);
+  $("#b").onclick=()=>ir("pista");
+}
+function perder(txt,otra){
+  mal();pon(`<h2>${txt}</h2>${duende()}<p>El duende se está riendo. La próxima será un poco más fácil.</p><button class="boton" id="b">Revancha</button>`);
+  $("#b").onclick=otra;
+}
+function pista(){
+  const p=PISTAS[S.i];
+  pon(`<div class="tarjeta"><div class="adivina">${p.t}</div></div>
+  <form id="f"><label for="c">Encuentra el papelito y escribe su palabra secreta:</label>
+  <input class="campo" id="c" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="boton">¡Gol!</button><div class="aviso" id="a" role="status"></div></form>
+  <button class="boton sec" id="h">Necesito ayuda</button>`);
+  $("#f").onsubmit=e=>{e.preventDefault();const v=norm($("#c").value);
+    if(v===p.c){golazo();gol()}
+    else{mal();$("#a").textContent=PISTAS.some(q=>q.c===v)?"Ese papelito es de otra misión. Déjalo donde estaba.":"Esa no es la palabra. Revisa letra por letra."}};
+  $("#h").onclick=e=>{e.target.outerHTML=`<p class="ayuda">${p.a}</p>`};
+}
+function gol(){
+  const i=S.i+1;S={i,f:"juego"};guarda();
+  pon(`<h1>¡Gooool de Feli!</h1><h2>${i} a 6</h2><p>${i<6?"Vas "+i+" de 6. Guarda el papelito: vas a necesitar su número dorado al final.":"¡Empataste! Estamos en los descuentos y el próximo gol gana. Junta tus seis papelitos."}</p>
+  <button class="boton" id="b">${i<6?"Siguiente misión":"Ir por el gol de oro"}</button>`);
+  confeti(2);$("#b").onclick=render;
+}
+
+/* 1 trivia */
+function trivia(n=0){
+  if(n>=TRIVIA.length)return ganar("¡Eres de la familia!");
+  const q=TRIVIA[n];
+  pon(`<p>Pregunta ${n+1} de ${TRIVIA.length}</p><h2>${q.p}</h2>`+(q.o?`<div class="opciones">${q.o.map((o,i)=>`<button class="opcion" data-i="${i}">${o}</button>`).join("")}</div>`
+   :`<form id="f"><input class="campo" id="c" aria-label="Respuesta" autocomplete="off" ${q.num?'inputmode="numeric"':""}><button class="boton">Responder</button></form>`)
+   +`<div class="aviso" id="a" role="status"></div>`);
+  const ok=()=>{bien();trivia(n+1)}, no=()=>{mal();$("#a").textContent=q.a};
+  if(q.o)m.querySelectorAll(".opcion").forEach(b=>b.onclick=()=>{if(+b.dataset.i===q.c)ok();else{b.classList.add("mal");no()}});
+  else $("#f").onsubmit=e=>{e.preventDefault();q.r.includes(norm($("#c").value))?ok():no()};
+}
+
+/* 2 penales */
+function penales(vel=1){
+  pon(`<h2>Toca para patear</h2><canvas id="cv"></canvas><div class="aviso" id="a" role="status">Goles 0 de 5. Atajadas 0 de 3.</div>`);
+  let t=0,g=0,at=0,tiro=null,msg="",mt=0;const W=360,H=430,cv=$("#cv");
+  const sig=()=>{$("#a").textContent=`Goles ${g} de 5. Atajadas ${at} de 3.`};
+  cv.onpointerdown=()=>{if(!tiro&&mt<=0&&g<5&&at<3){tiro={x:mira(),p:0};nota(220,.08)}};
+  const mira=()=>180+128*Math.sin(t*2.1*vel+1), arq=()=>180+104*Math.sin(t*(1.5+g*.16)*vel);
+  bucle(cv,W,H,(c,dt)=>{
+    t+=dt;mt-=dt;pasto(c,W,H);
+    c.fillStyle="#10251a";c.fillRect(30,50,300,140);
+    c.strokeStyle="#f8f5e944";c.lineWidth=1;c.beginPath();
+    for(let x=30;x<=330;x+=15){c.moveTo(x,50);c.lineTo(x,190)}for(let y=50;y<=190;y+=14){c.moveTo(30,y);c.lineTo(330,y)}c.stroke();
+    c.strokeStyle="#f8f5e9";c.lineWidth=7;c.beginPath();c.moveTo(30,192);c.lineTo(30,50);c.lineTo(330,50);c.lineTo(330,192);c.stroke();
+    c.lineWidth=3;c.strokeRect(5,192,350,120);
+    const k=arq();c.drawImage(imgD,k-45,95,90,98);
+    if(!tiro&&mt<=0){const x=mira();c.strokeStyle="#ffd23f";c.lineWidth=4;c.beginPath();c.arc(x,130,17,0,7);c.moveTo(x-25,130);c.lineTo(x+25,130);c.moveTo(x,105);c.lineTo(x,155);c.stroke()}
+    let px=180,py=375,r=19;
+    if(tiro){tiro.p=Math.min(1,tiro.p+dt/.4);const p=tiro.p;px=180+(tiro.x-180)*p;py=375-245*p;r=19-7*p;
+      if(p===1){if(Math.abs(k-tiro.x)<44){at++;msg="¡Atajó!";mal()}else{g++;msg="¡Gol!";bien()}
+        mt=.8;tiro=null;sig();
+        if(g>=5)luego(()=>ganar("¡Goleador!"),800);else if(at>=3)luego(()=>perder("El duende atajó tres",()=>penales(vel*.82)),800)}}
+    pelota(c,px,py,r);
+    if(mt>0){c.fillStyle="#ffd23f";c.strokeStyle="#10251a";c.lineWidth=8;c.lineJoin="round";c.font='800 68px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign="center";c.strokeText(msg,180,270);c.fillText(msg,180,270)}
+  });
+}
+
+/* 3 mensaje cifrado */
+function cifrado(){
+  const F="DONDE TE DUCHAS EN EL SEGUNDO PISO",dadas="DESU".split("");
+  const L=[...new Set(F.replace(/ /g,""))],G=[..."★●▲■◆♣♠☂♪✚☾⚑♜✿"];
+  const s=Object.fromEntries(L.map((l,i)=>[l,G[i]+"\uFE0E"]));
+  const r={};dadas.forEach(l=>r[l]=l);let sel=L.find(l=>!r[l]);
+  const tecl=L.filter(l=>!dadas.includes(l)).concat("M","R","B","V").sort();
+  pon(`<h2>Descifra el mensaje</h2><p>Cada símbolo es siempre la misma letra. Toca un símbolo y después su letra.</p>
+   <div class="frase" id="fr"></div><div class="aviso" id="a" role="status"></div><div class="letras" id="le"></div><button class="boton sec" id="h">Regálame una letra</button>`);
+  const pinta=()=>{
+    $("#fr").innerHTML=F.split(" ").map(p=>`<div class="palabra">${[...p].map(l=>`<button class="simb ${dadas.includes(l)?"fija":""} ${l===sel?"sel":""}" data-l="${L.indexOf(l)}" aria-label="símbolo ${L.indexOf(l)+1}, ${r[l]||"vacío"}"><b>${r[l]||""}</b>${s[l]}</button>`).join("")}</div>`).join("");
+    $("#le").innerHTML=tecl.map(l=>`<button class="${Object.values(r).includes(l)?"usada":""}">${l}</button>`).join("");
+    m.querySelectorAll(".simb").forEach(b=>b.onclick=()=>{const l=L[b.dataset.l];if(!dadas.includes(l)){sel=l;pinta()}});
+    m.querySelectorAll("#le button").forEach(b=>b.onclick=()=>{
+      const x=b.textContent;for(const q in r)if(r[q]===x)delete r[q];r[sel]=x;nota(440,.06);avanza()});
+  };
+  const avanza=()=>{
+    const v=L.find(l=>!r[l]);$("#a").textContent="";
+    if(v)sel=v;else if(L.every(l=>r[l]===l)){pinta();bien();return luego(()=>ganar("¡Clave descifrada!"),1400)}
+    else{mal();$("#a").textContent="Casi. Hay letras que no calzan."}
+    pinta()};
+  $("#h").onclick=()=>{const l=L.find(l=>r[l]!==l);if(!l)return;for(const q in r)if(r[q]===l)delete r[q];r[l]=l;dadas.push(l);avanza()};
+  pinta();
+}
+
+/* 4 ascensor */
+function ascensor(seg=34){
+  pon(`<h2>¡Corre, Benji!</h2><p>El Benji baja por las escaleras. Toca un pie y después el otro, lo más rápido que puedas.</p><canvas id="cv"></canvas>
+   <div class="pies"><button id="p0" class="toca">Izquierdo</button><button id="p1">Derecho</button></div>`);
+  let pasos=0,pie=0,t=0,on=false,listo=false;const T=100,W=360,H=250,bs=[$("#p0"),$("#p1")];
+  bs.forEach((b,i)=>b.onpointerdown=()=>{if(i!==pie||listo)return;on=true;pasos++;pie=1-pie;nota(180+i*50,.04);
+    bs.forEach((x,j)=>x.classList.toggle("toca",j===pie));if(pasos>=T){listo=true;bien();luego(boton,900)}});
+  bucle($("#cv"),W,H,(c,dt)=>{
+    if(on&&!listo)t+=dt;
+    if(t>=seg&&!listo){listo=true;luego(()=>perder("El ascensor llegó primero",()=>ascensor(seg+8)),300)}
+    c.fillStyle="#d9d4c3";c.fillRect(0,0,W,H);c.fillStyle="#10251a";c.fillRect(250,0,80,H);
+    const y=p=>18+p*196;c.strokeStyle="#6d6757";c.lineWidth=4;c.beginPath();
+    for(let i=0;i<10;i++){const a=y(i/10)+16,b=y((i+1)/10)+16;c.moveTo(i%2?200:50,a);c.lineTo(i%2?50:200,b)}c.stroke();
+    const p=pasos/T,k=Math.min(9.999,p*10),n=Math.floor(k),f=k-n,x=n%2?200-150*f:50+150*f,by=y(p)+16;
+    c.fillStyle="#cf2530";c.fillRect(x-7,by-26,14,18);c.fillStyle="#f3c79c";c.beginPath();c.arc(x,by-33,8,0,7);c.fill();
+    c.strokeStyle="#10251a";c.lineWidth=4;c.beginPath();const z=pie?6:-6;c.moveTo(x,by-9);c.lineTo(x-z,by);c.moveTo(x,by-9);c.lineTo(x+z,by);c.stroke();
+    const e=Math.min(1,t/seg),ey=y(e)-14;c.strokeStyle="#aaa";c.lineWidth=2;c.beginPath();c.moveTo(290,0);c.lineTo(290,ey);c.stroke();
+    c.fillStyle="#c9ced1";c.fillRect(258,ey,64,42);c.fillStyle="#f3c79c";c.beginPath();c.arc(290,ey+22,7,0,7);c.fill();c.fillStyle="#1d7340";c.fillRect(284,ey+29,12,13);
+    c.fillStyle="#10251a";c.font='800 22px "Barlow Condensed",sans-serif';c.textAlign="left";c.fillText("Benji: piso "+Math.max(0,Math.ceil(20-p*20)),10,24);
+    c.textAlign="right";c.fillStyle="#7a1118";c.fillText("Feli: piso "+Math.max(0,Math.ceil(20-e*20)),244,24);
+  });
+}
+function boton(){
+  const b=n=>`<button data-n="${n}">${n}</button>`;
+  pon(`<h2>¿Y dónde está el Feli?</h2><p>El Benji llegó abajo, ¡pero no estabas! Mientras tanto, la Sofi esperó el otro ascensor y pensó: «¿Qué botón alcanza a apretar alguien tan chico?»</p><p>¿Cuál apretó la Sofi?</p>
+  <div class="panel">${[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3].map(b).join("")}<div class="altura">Hasta aquí llegaba tu mano</div>${[2,1,"S"].map(b).join("")}</div><div class="aviso" id="a" role="status"></div>`);
+  m.querySelectorAll(".panel button").forEach(x=>x.onclick=()=>{
+    if(x.dataset.n==="S")return ganar("¡En el subterráneo! Ahí te encontró");
+    x.classList.add("mal");mal();$("#a").textContent=+x.dataset.n>2?"Muy arriba, no alcanzabas.":"Cerca, pero bajaste todavía más."});
+}
+
+/* 5 regate */
+function regate(vel=1){
+  pon(`<h2>¡Esquívalos!</h2><canvas id="cv"></canvas><div class="aviso" id="a">Arrastra la pelota con el dedo</div>`);
+  const W=360,H=460,cv=$("#cv");let x=180,mx=180,d=0,vidas=3,inv=0,sp=.6,off=0,E=[],listo=false;
+  const mv=e=>{const r=cv.getBoundingClientRect();mx=Math.max(20,Math.min(340,(e.clientX-r.left)/r.width*W))};
+  cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}mv(e)};cv.onpointermove=mv;
+  bucle(cv,W,H,(c,dt)=>{
+    if(!listo){
+      const v=(190+d*1.6)*vel;d+=dt*3.1;off+=v*dt;inv-=dt;sp-=dt;x+=(mx-x)*Math.min(1,dt*16);
+      if(sp<=0&&d<94){sp=(.72-d*.0028)/vel;E.push({x:Math.random()<.35?Math.max(35,Math.min(325,x)):35+Math.random()*290,y:-50,z:(Math.random()-.5)*d*1.1})}
+      E.forEach(e=>{e.y+=v*dt;e.x+=e.z*dt;if(e.x<30||e.x>330)e.z*=-1;
+        if(inv<=0&&Math.hypot(e.x-x,e.y-395)<37){vidas--;inv=1.3;mal();if(!vidas){listo=true;luego(()=>perder(`Te la quitaron en el metro ${Math.floor(d)}`,()=>regate(vel*.85)),500)}}});
+      E=E.filter(e=>e.y<H+60);
+      if(d>=100&&!listo){listo=true;luego(()=>ganar("¡Los pasaste a todos!"),500)}
+    }
+    pasto(c,W,H,off);c.strokeStyle="#f8f5e9";c.lineWidth=4;c.strokeRect(6,-10,W-12,H+20);
+    E.forEach(e=>c.drawImage(imgD,e.x-30,e.y-33,60,65));
+    if(inv<=0||Math.floor(inv*10)%2)pelota(c,x,395,18);
+    c.fillStyle="#10251a";c.fillRect(0,0,W,40);c.fillStyle="#ffd23f";c.fillRect(0,36,W*Math.min(1,d/100),4);
+    c.font='800 24px "Barlow Condensed",sans-serif';c.textAlign="left";c.fillText(Math.min(100,Math.floor(d))+" m",14,27);
+    for(let i=0;i<vidas;i++)pelota(c,340-i*26,18,9);
+  });
+}
+
+/* 6 pases */
+function pases(){
+  const P=[[50,88],[20,66],[80,66],[50,45],[22,20],[78,20]],N=[1,4,2,8,7,10];
+  pon(`<h2 id="t">Mira los pases</h2><div class="cancha">${P.map((p,i)=>`<button class="jug" style="left:${p[0]}%;top:${p[1]}%">${N[i]}</button>`).join("")}</div><div class="aviso" id="a" role="status"></div>`);
+  const J=[...m.querySelectorAll(".jug")];let largo=3,seq,k=0,turno=false;
+  const luz=(i,ms)=>{J[i].classList.add("on");nota(300+i*80,.2);luego(()=>J[i].classList.remove("on"),ms)};
+  const ronda=()=>{turno=false;k=0;seq=[];while(seq.length<largo){const i=Math.floor(Math.random()*6);if(i!==seq.at(-1))seq.push(i)}
+    $("#t").textContent="Mira los pases";$("#a").textContent=`Jugada ${largo-2} de 4`;
+    seq.forEach((i,n)=>luego(()=>luz(i,430),800+n*680));luego(()=>{turno=true;$("#t").textContent="¡Ahora tú!"},800+largo*680)};
+  J.forEach((b,i)=>b.onclick=()=>{if(!turno)return;luz(i,200);
+    if(i!==seq[k]){turno=false;mal();$("#t").textContent="¡Pase cortado!";$("#a").textContent="Va una jugada nueva del mismo largo.";return luego(ronda,1500)}
+    if(++k===seq.length){turno=false;luego(bien,200);if(++largo>6)luego(()=>ganar("¡Jugada perfecta!"),900);else{$("#t").textContent="¡Buena!";luego(ronda,1200)}}});
+  ronda();
+}
+
+/* final */
+function caja(){
+  const d=[0,0,0,0,0,0];
+  pon(`<h2>La caja fuerte del duende</h2><p>Pon el número dorado de cada papelito, en el orden de las misiones. Toca cada casilla para cambiarla.</p>
+  <div class="digitos">${d.map((_,i)=>`<button aria-label="Número ${i+1}"><small>${i+1}</small><span>0</span></button>`).join("")}</div>
+  <div class="aviso" id="a" role="status"></div><button class="boton" id="b">Abrir la caja</button>`);
+  m.querySelectorAll(".digitos button").forEach((b,i)=>b.onclick=()=>{d[i]=(d[i]+1)%10;$("span",b).textContent=d[i];nota(500,.03)});
+  $("#b").onclick=()=>{const n=d.filter((x,i)=>x==CAJA[i]).length;
+    if(n===6){golazo();ir("regalo")}else{mal();$("#a").textContent=`Tienes ${n} de 6 en su lugar.`}};
+}
+function regalo(){
+  pon(`<h1>¡Gol de oro!</h1><p>7 a 6. El duende se rindió y entregó su última pista:</p>
+  <div class="tarjeta"><div class="adivina">${PISTA_FINAL.t}</div></div>
+  <button class="boton" id="b">¡Encontré mi regalo!</button><button class="boton sec" id="h">Necesito ayuda</button>`);
+  confeti(3);$("#h").onclick=e=>{e.target.outerHTML=`<p class="ayuda">${PISTA_FINAL.a}</p>`};
+  $("#b").onclick=()=>{golazo();ir("fin")};
+}
+function fin(){
+  pon(`<h1>¡Feli campeón!</h1>
+  <svg viewBox="0 0 120 120" style="width:200px;align-self:center" aria-hidden="true"><path d="M30 26H8q0 34 32 36M90 26h22q0 34-32 36" fill="none" stroke="#ffd23f" stroke-width="8"/><path d="M28 12h64q0 58-24 66v14h16v16H36V92h16V78Q28 70 28 12z" fill="#ffd23f"/><path d="m60 24 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#cf2530"/></svg>
+  <h2 style="text-align:center">Feli 7, Duende 6</h2><p>${MENSAJE_FINAL}</p>`);
+  confeti(9);
+}
+function confeti(seg){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const cv=document.createElement("canvas");cv.id="confeti";document.body.append(cv);
+  const W=innerWidth,H=innerHeight,C=["#ffd23f","#cf2530","#f8f5e9"];let t=0;
+  const P=Array.from({length:110},()=>({x:Math.random()*W,y:-Math.random()*H,v:160+Math.random()*200,a:Math.random()*6,c:C[Math.floor(Math.random()*3)]}));
+  bucle(cv,W,H,(c,dt)=>{t+=dt;c.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.v*dt;p.a+=dt*5;if(p.y>H&&t<seg)p.y=-20;
+    c.save();c.translate(p.x+Math.sin(p.a)*12,p.y);c.rotate(p.a);c.fillStyle=p.c;c.fillRect(-5,-3,10,6);c.restore()})});
+  cv.style.aspectRatio="auto";limpiezas.push(()=>cv.remove());
+}
+
+/* panel de quien organiza: mantener apretado el marcador */
+let tm;const mk=$("#marcador"),capa=$("#capa");
+mk.onpointerdown=()=>tm=setTimeout(()=>{
+  capa.innerHTML=`<form><h2>Clave del árbitro</h2><input class="campo" id="k" aria-label="Clave" autocomplete="off">
+  <button class="boton" value="s">Saltar este paso</button><button class="boton sec" value="r">Reiniciar todo</button><button class="boton sec" type="button" id="x">Cerrar</button></form>`;
+  capa.classList.add("on");const cierra=()=>capa.classList.remove("on");$("#x").onclick=cierra;
+  $("form",capa).onsubmit=e=>{e.preventDefault();if(norm($("#k").value)!==CLAVE_MAESTRA)return mal();cierra();
+    if(e.submitter&&e.submitter.value==="r")return ir("portada",0);
+    if(S.f==="portada")ir("juego");else if(S.f==="juego")ir(S.i>5?"regalo":"pista");else if(S.f==="pista")ir("juego",S.i+1);else ir("fin")};
+},2000);
+["pointerup","pointerleave","pointercancel"].forEach(e=>mk.addEventListener(e,()=>clearTimeout(tm)));
+mk.oncontextmenu=e=>e.preventDefault();
+render();
+</script>
+</body>
+</html>
